@@ -11,9 +11,9 @@ export const EnemyKind = {
 };
 
 const SpawnZ = 60;
-const HitZ = 1.2;
-const JumpDuration = 0.85;
-const SlideDuration = 0.6;
+const HitZ = 0;
+const JumpDuration = 1.05;
+const SlideDuration = 1.15;
 const StompThreshold = 0.12;
 const InvulnDuration = 1.2;
 const FirstWolfAt = 450;
@@ -22,6 +22,9 @@ const BossGap = 45;
 const IntroGap = 38;
 const NormalGap = 48;
 const HumanArrowLead = 25;
+const GraceExtra = 0.16;
+const BufferWindow = 0.18;
+const BufferTTL = 0.2;
 
 const IntroKinds = [
   EnemyKind.Mouse,
@@ -91,6 +94,10 @@ export class RunnerModel {
     this.elapsed = 0;
     this.jumpRemaining = 0;
     this.slideRemaining = 0;
+    this.jumpGrace = 0;
+    this.slideGrace = 0;
+    this._buffered = null;
+    this._bufferT = 0;
     this.invulnerable = 0;
     this.running = false;
     this.gameOver = false;
@@ -125,16 +132,64 @@ export class RunnerModel {
   }
 
   jump() {
-    if (!this.running || this.gameOver || this.jumpRemaining > 0) return;
-    this.jumpRemaining = JumpDuration;
-    this.slideRemaining = 0;
-    this._emit("jump");
+    if (!this.running || this.gameOver) return;
+    if (this.jumpRemaining > 0) {
+      if (this.jumpRemaining < BufferWindow) {
+        this._buffered = "jump";
+        this._bufferT = BufferTTL;
+      }
+      return;
+    }
+    if (this.slideRemaining > 0) {
+      if (this.slideRemaining < BufferWindow) {
+        this._buffered = "jump";
+        this._bufferT = BufferTTL;
+        return;
+      }
+      this._startJump();
+      return;
+    }
+    this._startJump();
   }
 
   slide() {
-    if (!this.running || this.gameOver || this.slideRemaining > 0) return;
+    if (!this.running || this.gameOver) return;
+    if (this.slideRemaining > 0) {
+      if (this.slideRemaining < BufferWindow) {
+        this._buffered = "slide";
+        this._bufferT = BufferTTL;
+      }
+      return;
+    }
+    if (this.jumpRemaining > 0) {
+      if (this.jumpRemaining < BufferWindow) {
+        this._buffered = "slide";
+        this._bufferT = BufferTTL;
+        return;
+      }
+      this._startSlide();
+      return;
+    }
+    this._startSlide();
+  }
+
+  _startJump() {
+    this.jumpRemaining = JumpDuration;
+    this.slideRemaining = 0;
+    this.jumpGrace = JumpDuration + GraceExtra;
+    this.slideGrace = 0;
+    this._buffered = null;
+    this._bufferT = 0;
+    this._emit("jump");
+  }
+
+  _startSlide() {
     this.slideRemaining = SlideDuration;
     this.jumpRemaining = 0;
+    this.slideGrace = SlideDuration + GraceExtra;
+    this.jumpGrace = 0;
+    this._buffered = null;
+    this._bufferT = 0;
     this._emit("slide");
   }
 
@@ -153,9 +208,33 @@ export class RunnerModel {
       this.slideRemaining -= dt;
       if (this.slideRemaining < 0) this.slideRemaining = 0;
     }
+    if (this.jumpGrace > 0) {
+      this.jumpGrace -= dt;
+      if (this.jumpGrace < 0) this.jumpGrace = 0;
+    }
+    if (this.slideGrace > 0) {
+      this.slideGrace -= dt;
+      if (this.slideGrace < 0) this.slideGrace = 0;
+    }
     if (this.invulnerable > 0) {
       this.invulnerable -= dt;
       if (this.invulnerable < 0) this.invulnerable = 0;
+    }
+    if (this._buffered !== null) {
+      this._bufferT -= dt;
+      if (this._bufferT <= 0) {
+        this._buffered = null;
+        this._bufferT = 0;
+      }
+    }
+    if (
+      this._buffered !== null &&
+      this.jumpRemaining <= 0 &&
+      this.slideRemaining <= 0
+    ) {
+      const b = this._buffered;
+      if (b === "jump") this._startJump();
+      else if (b === "slide") this._startSlide();
     }
     this._updateSpawns();
     for (const e of this.enemies) {
@@ -197,9 +276,10 @@ export class RunnerModel {
       return;
     }
     while (this.distance >= this._nextSpawnAt) {
-      // Keep a safe gap before the upcoming boss window.
+      // Keep a 48m collision gap before the upcoming boss window so a
+      // normal hit (spawn+60m) never overlaps the first wolf hit.
       const nextBossAt = this._bossBaseAt();
-      if (this._nextSpawnAt >= nextBossAt - SpawnZ) {
+      if (this._nextSpawnAt > nextBossAt - SpawnZ - NormalGap) {
         this._nextSpawnAt = nextBossAt + BossKinds.length * BossGap + NormalGap;
         break;
       }
@@ -261,6 +341,7 @@ export class RunnerModel {
           kind,
           z: SpawnZ,
           resolved: false,
+          evaded: false,
         };
         if (kind === EnemyKind.Fox) e.side = this._pickSide(lane);
         this.enemies.push(e);
@@ -280,6 +361,7 @@ export class RunnerModel {
       kind,
       z: SpawnZ,
       resolved: false,
+      evaded: false,
     };
     if (kind === EnemyKind.Fox) e.side = this._pickSide(lane);
     this.enemies.push(e);
@@ -294,6 +376,7 @@ export class RunnerModel {
       kind: EnemyKind.Arrow,
       z: SpawnZ - HumanArrowLead,
       resolved: false,
+      evaded: false,
     };
     const human = {
       id: this._nextId++,
@@ -302,6 +385,7 @@ export class RunnerModel {
       kind: EnemyKind.Human,
       z: SpawnZ,
       resolved: false,
+      evaded: false,
     };
     this.enemies.push(arrow);
     this.enemies.push(human);
@@ -321,36 +405,50 @@ export class RunnerModel {
       kind,
       z: SpawnZ,
       resolved: false,
+      evaded: false,
     };
     this._bossIds.push(e.id);
     this.enemies.push(e);
   }
 
   _resolve(e) {
-    const jumping = this.jumpRemaining > StompThreshold;
-    const sliding = this.slideRemaining > 0;
+    const jumping = this.jumpRemaining > 0 || this.jumpGrace > 0;
+    const sliding = this.slideRemaining > 0 || this.slideGrace > 0;
     switch (e.kind) {
       case EnemyKind.Mouse:
         if (e.lane === this.lane && jumping) {
           this.mice++;
           this.charge = Math.min(100, this.charge + 25);
           this.message = "Stomp! +25";
+          e.evaded = true;
           this._emit("stomp");
         }
         break;
       case EnemyKind.Hawk:
         if (e.lane !== this.lane) break;
-        if (sliding) break;
+        if (sliding) {
+          e.evaded = true;
+          this._emit("dodge");
+          break;
+        }
         this._damage("Hit by hawk!");
         break;
       case EnemyKind.Human:
         if (e.lane !== this.lane) break;
-        if (sliding) break;
+        if (sliding) {
+          e.evaded = true;
+          this._emit("dodge");
+          break;
+        }
         this._damage("Hit by human!");
         break;
       case EnemyKind.Arrow:
         if (e.lane !== this.lane) break;
-        if (sliding) break;
+        if (sliding || jumping) {
+          e.evaded = true;
+          this._emit("dodge");
+          break;
+        }
         this._damage("Hit by arrow!");
         break;
       case EnemyKind.Fox:
@@ -359,7 +457,8 @@ export class RunnerModel {
         }
         break;
       case EnemyKind.WolfJump:
-        if (this.jumpRemaining > 0) {
+        if (jumping) {
+          e.evaded = true;
           this.message = "Wolf dodged!";
           this._emit("wolf");
         } else {
@@ -368,6 +467,7 @@ export class RunnerModel {
         break;
       case EnemyKind.WolfSlide:
         if (sliding) {
+          e.evaded = true;
           this.message = "Wolf dodged!";
           this._emit("wolf");
         } else {
@@ -387,6 +487,7 @@ export class RunnerModel {
           this.charge = 0;
           this.wolves++;
           this.message = "Wolf down!";
+          e.evaded = true;
           this._emit("wolf");
         }
         break;

@@ -24,14 +24,15 @@ namespace MonsterRun
         public EnemyKind Kind;
         public float Z;
         public bool Resolved;
+        public bool Evaded;
     }
 
     public class RunnerModel
     {
         public const float SpawnZ = 60f;
-        public const float HitZ = 1.2f;
-        public const float JumpDuration = 0.85f;
-        public const float SlideDuration = 0.6f;
+        public const float HitZ = 0f;
+        public const float JumpDuration = 1.05f;
+        public const float SlideDuration = 1.15f;
         public const float StompThreshold = 0.12f;
         public const float InvulnDuration = 1.2f;
         public const float BossEveryMeters = 450f;
@@ -46,6 +47,8 @@ namespace MonsterRun
         public float Elapsed = 0f;
         public float JumpRemaining = 0f;
         public float SlideRemaining = 0f;
+        public float JumpGrace = 0f;
+        public float SlideGrace = 0f;
         public float Invulnerable = 0f;
         public bool Running = false;
         public bool GameOver = false;
@@ -73,6 +76,9 @@ namespace MonsterRun
         private const float IntroGap = 38f;
         private const float NormalGap = 48f;
         private const float HumanArrowLead = 25f;
+        private const float GraceExtra = 0.16f;
+        private const float BufferWindow = 0.18f;
+        private const float BufferTTL = 0.2f;
 
         private Random _rng;
         private int _seed;
@@ -84,6 +90,8 @@ namespace MonsterRun
         private int _bossStep;
         private int _bossCount;
         private List<int> _bossIds = new List<int>();
+        private int _buffered; // 0 = none, 1 = jump, 2 = slide
+        private float _bufferT;
 
         private static readonly EnemyKind[] IntroKinds =
         {
@@ -121,6 +129,10 @@ namespace MonsterRun
             Elapsed = 0f;
             JumpRemaining = 0f;
             SlideRemaining = 0f;
+            JumpGrace = 0f;
+            SlideGrace = 0f;
+            _buffered = 0;
+            _bufferT = 0f;
             Invulnerable = 0f;
             Running = false;
             GameOver = false;
@@ -160,18 +172,56 @@ namespace MonsterRun
         public void Jump()
         {
             if (!Running || GameOver) return;
-            if (JumpRemaining > 0f) return;
-            JumpRemaining = JumpDuration;
-            SlideRemaining = 0f;
-            Emit("jump");
+            if (JumpRemaining > 0f)
+            {
+                if (JumpRemaining < BufferWindow) { _buffered = 1; _bufferT = BufferTTL; }
+                return;
+            }
+            if (SlideRemaining > 0f)
+            {
+                if (SlideRemaining < BufferWindow) { _buffered = 1; _bufferT = BufferTTL; return; }
+                StartJump();
+                return;
+            }
+            StartJump();
         }
 
         public void Slide()
         {
             if (!Running || GameOver) return;
-            if (SlideRemaining > 0f) return;
+            if (SlideRemaining > 0f)
+            {
+                if (SlideRemaining < BufferWindow) { _buffered = 2; _bufferT = BufferTTL; }
+                return;
+            }
+            if (JumpRemaining > 0f)
+            {
+                if (JumpRemaining < BufferWindow) { _buffered = 2; _bufferT = BufferTTL; return; }
+                StartSlide();
+                return;
+            }
+            StartSlide();
+        }
+
+        private void StartJump()
+        {
+            JumpRemaining = JumpDuration;
+            SlideRemaining = 0f;
+            JumpGrace = JumpDuration + GraceExtra;
+            SlideGrace = 0f;
+            _buffered = 0;
+            _bufferT = 0f;
+            Emit("jump");
+        }
+
+        private void StartSlide()
+        {
             SlideRemaining = SlideDuration;
             JumpRemaining = 0f;
+            SlideGrace = SlideDuration + GraceExtra;
+            JumpGrace = 0f;
+            _buffered = 0;
+            _bufferT = 0f;
             Emit("slide");
         }
 
@@ -195,10 +245,30 @@ namespace MonsterRun
                 SlideRemaining -= dt;
                 if (SlideRemaining < 0f) SlideRemaining = 0f;
             }
+            if (JumpGrace > 0f)
+            {
+                JumpGrace -= dt;
+                if (JumpGrace < 0f) JumpGrace = 0f;
+            }
+            if (SlideGrace > 0f)
+            {
+                SlideGrace -= dt;
+                if (SlideGrace < 0f) SlideGrace = 0f;
+            }
             if (Invulnerable > 0f)
             {
                 Invulnerable -= dt;
                 if (Invulnerable < 0f) Invulnerable = 0f;
+            }
+            if (_buffered != 0)
+            {
+                _bufferT -= dt;
+                if (_bufferT <= 0f) { _buffered = 0; _bufferT = 0f; }
+            }
+            if (_buffered != 0 && JumpRemaining <= 0f && SlideRemaining <= 0f)
+            {
+                if (_buffered == 1) StartJump();
+                else StartSlide();
             }
 
             UpdateSpawns();
@@ -254,7 +324,7 @@ namespace MonsterRun
             while (Distance >= _nextSpawnAt)
             {
                 float nextBossAt = BossBaseAt();
-                if (_nextSpawnAt >= nextBossAt - SpawnZ)
+                if (_nextSpawnAt > nextBossAt - SpawnZ - NormalGap)
                 {
                     _nextSpawnAt = nextBossAt + BossKinds.Length * BossGap + NormalGap;
                     break;
@@ -385,8 +455,8 @@ namespace MonsterRun
 
         private void Resolve(Encounter e)
         {
-            bool jumping = JumpRemaining > StompThreshold;
-            bool sliding = SlideRemaining > 0f;
+            bool jumping = JumpRemaining > 0f || JumpGrace > 0f;
+            bool sliding = SlideRemaining > 0f || SlideGrace > 0f;
             switch (e.Kind)
             {
                 case EnemyKind.Mouse:
@@ -395,33 +465,34 @@ namespace MonsterRun
                         Mice++;
                         Charge = Math.Min(100, Charge + 25);
                         Message = "Stomp! +25";
+                        e.Evaded = true;
                         Emit("stomp");
                     }
                     break;
                 case EnemyKind.Hawk:
                     if (e.Lane != Lane) break;
-                    if (sliding) break;
+                    if (sliding) { e.Evaded = true; Emit("dodge"); break; }
                     Damage("Hit by hawk!");
                     break;
                 case EnemyKind.Human:
                     if (e.Lane != Lane) break;
-                    if (sliding) break;
+                    if (sliding) { e.Evaded = true; Emit("dodge"); break; }
                     Damage("Hit by human!");
                     break;
                 case EnemyKind.Arrow:
                     if (e.Lane != Lane) break;
-                    if (sliding) break;
+                    if (sliding || jumping) { e.Evaded = true; Emit("dodge"); break; }
                     Damage("Hit by arrow!");
                     break;
                 case EnemyKind.Fox:
                     if (Lane == e.Lane || Lane == e.Lane + e.Side) Damage("Fox got you!");
                     break;
                 case EnemyKind.WolfJump:
-                    if (JumpRemaining > 0f) { Message = "Wolf dodged!"; Emit("wolf"); }
+                    if (jumping) { e.Evaded = true; Message = "Wolf dodged!"; Emit("wolf"); }
                     else Damage("Jump the wolf!");
                     break;
                 case EnemyKind.WolfSlide:
-                    if (sliding) { Message = "Wolf dodged!"; Emit("wolf"); }
+                    if (sliding) { e.Evaded = true; Message = "Wolf dodged!"; Emit("wolf"); }
                     else Damage("Slide wolf!");
                     break;
                 case EnemyKind.WolfLane:
@@ -434,6 +505,7 @@ namespace MonsterRun
                         Charge = 0;
                         Wolves++;
                         Message = "Wolf down!";
+                        e.Evaded = true;
                         Emit("wolf");
                     }
                     break;
