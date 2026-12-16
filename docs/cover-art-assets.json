@@ -1,0 +1,45 @@
+[
+  {
+    "file": "아이콘_금색달토끼_투명.png",
+    "web": "monster-user-emblem-gold.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "bytes": 1078894,
+    "sha256": "ced900df07c96e3baf363ee741619aa75b1fb2582f937b52488661423c62a0db",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "corner_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "앞표지_이미지만.png",
+    "web": "monster-user-front-art-clean.png",
+    "size": [
+      1145,
+      1374
+    ],
+    "mode": "RGB",
+    "bytes": 2486535,
+    "sha256": "4f05594289e46053c4769b738647488c7b10d589788cbfcafded3a8752d451eb"
+  },
+  {
+    "file": "뒷표지_이미지만.png",
+    "web": "monster-user-back-art-clean.png",
+    "size": [
+      1145,
+      1374
+    ],
+    "mode": "RGB",
+    "bytes": 2425216,
+    "sha256": "42b2a5eaa7ccb53168836826bdd3637637afd6d403e78f19a0a4bf54c2b49792"
+  }
+]
