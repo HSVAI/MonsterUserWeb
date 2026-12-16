@@ -1,0 +1,16 @@
+[Unit]
+Description=Monster User Rabbit Run leaderboard
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+WorkingDirectory=/mnt/shared-hdd/Projects/MonsterUserWeb
+ExecStart=/usr/bin/node backend/server.mjs
+Environment=NODE_ENV=production
+Environment=PORT=8792
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+[Install]
+WantedBy=default.target
