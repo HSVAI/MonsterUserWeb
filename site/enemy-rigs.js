@@ -1,16 +1,18 @@
 import * as T from './vendor/three.module.js';
 const group = (parent,x=0,y=0,z=0) => {const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;};
-function limb(v,parent,x,y,z,width,length,material){const p=group(parent,x,y,z);v.mesh(p,'box',[0,-length/2,0],[width,length,width*1.1],material);return p;}
+function limb(v,parent,x,y,z,width,length,material){const p=group(parent,x,y,z);v.mesh(p,'capsule',[0,-length/2,0],[width,length/2,width*1.1],material);return p;}
 function animal(v,e){
   const g=new T.Group(),a=group(g),fox=e.kind==='Fox',fur=fox?'fox':'wolf';a.scale.setScalar(fox?1:1.3);
   const body=v.mesh(a,'sphere',[0,.86,0],[.5,.54,.92],fur),head=group(a,0,1.28,.77);
   v.mesh(head,'sphere',[0,0,0],[.45,.43,.47],fur);v.mesh(head,'sphere',[0,-.19,.48],[.3,.21,.33],'cream');v.mesh(head,'sphere',[0,-.14,.8],[.10,.08,.08],'ink');
   const legs=[];let paw=null;
   for(const s of [-1,1]){
-    v.mesh(head,'cone',[s*.31,.56,-.1],[.18,.58,.20],fur);v.mesh(head,'sphere',[s*.32,.12,.37],[.06,.07,.05],'ink');
+    v.mesh(head,'cone',[s*.31,.56,-.1],[.18,.58,.20],fur);v.mesh(head,'cone',[s*.31,.57,.025],[.09,.32,.035],'pink');v.mesh(head,'sphere',[s*.32,.12,.37],[.06,.07,.05],'ink');v.mesh(head,'sphere',[s*.32+.015,.145,.409],[.016,.016,.01],'white');
     for(const z of [-.57,.60]){const p=limb(v,a,s*.36,1.0,z,.24,.86,fur);p.userData.phase=s+z*4;legs.push(p);if(fox&&s===e.side&&z>0)paw=p;}
   }
   const tail=group(a,.1,1,-.86);v.mesh(tail,'sphere',[0,0,-.4],[.25,.25,.65],fur);
+  if(fox){v.mesh(tail,'sphere',[0,0,-.85],[.19,.19,.28],'cream');v.mesh(a,'sphere',[0,.85,.69],[.34,.4,.12],'cream');}
+  else{for(const s of [-1,1]){const brow=v.mesh(head,'sphere',[s*.31,.24,.29],[.19,.06,.13],fur);brow.rotation.z=-s*.2;}v.mesh(a,'sphere',[0,1.02,.35],[.58,.62,.47],fur);}
   g.userData.rig={body,head,legs,tail,paw,animal:a};
   if(fox){const swipe=group(g),mat=new T.MeshBasicMaterial({color:0xffddad,transparent:true,opacity:.72,depthWrite:false});for(let i=0;i<3;i++){const slash=v.mesh(swipe,'box',[e.side*1.3,.65+i*.9,i*.15],[3.4,.07,.09],mat,false);slash.rotation.z=e.side*.18;}g.userData.rig.swipe=swipe;}
   if(e.kind==='WolfWeak'){g.userData.rig.target=v.ring(g,0xf5cf76,1.75);g.userData.rig.glow=v.mesh(g,'sphere',[0,2.8,0],[.17,.23,.17],'gold');}
@@ -38,10 +40,10 @@ export function createEnemy(v,e){
     const mat=new T.MeshBasicMaterial({color:0xe9e4d2,transparent:true,opacity:.45,depthWrite:false});
     for(let i=0;i<3;i++)v.mesh(g,'box',[(i-1)*.18,1.15,-1.7-i*.3],[.025,.025,1.3],mat,false);
   }else if(e.kind==='Human'){
-    r.torso=group(g,0,1.4,0);v.mesh(r.torso,'box',[0,0,0],[1.05,.9,.5],'dark');r.head=group(r.torso,0,.68,0);v.mesh(r.head,'sphere',[0,0,0],[.3,.32,.3],'cream');v.mesh(r.head,'cone',[0,.3,0],[.42,.35,.4],'dark');
+    r.torso=group(g,0,1.4,0);v.mesh(r.torso,'capsule',[0,0,0],[.95,.45,.55],'cloth');r.head=group(r.torso,0,.68,0);v.mesh(r.head,'sphere',[0,0,0],[.3,.32,.3],'skin');v.mesh(r.head,'cone',[0,.3,0],[.42,.35,.4],'cloth');
     for(const s of [-1,1])v.mesh(r.head,'sphere',[s*.12,.03,.28],[.035,.04,.03],'ink');
     r.legs=[limb(v,g,-.65,.95,0,.24,.9,'brown'),limb(v,g,.65,.95,0,.24,.9,'brown')];
-    r.arms=[limb(v,r.torso,-.5,.18,0,.2,.75,'cream'),limb(v,r.torso,.5,.18,0,.2,.75,'cream')];
+    r.arms=[limb(v,r.torso,-.5,.18,0,.2,.75,'skin'),limb(v,r.torso,.5,.18,0,.2,.75,'skin')];
     r.bow=group(r.torso,.69,.1,.57);let bow=new T.Mesh(new T.TorusGeometry(.6,.04,5,16,Math.PI),v.materials.gold);bow.rotation.z=-Math.PI/2;bow.rotation.y=Math.PI/2;r.bow.add(bow);r.string=v.mesh(r.bow,'box',[0,0,0],[.018,1.2,.018],'cream');
   }else g=animal(v,e);
   g.name=e.kind;g.userData.created=v.model.elapsed;g.userData.cued=false;return g;
