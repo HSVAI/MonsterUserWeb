@@ -1,1 +1,10 @@
-{"name":"monster-user-rabbit-run","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.js"}}
+{
+  "name": "monster-user-rabbit-run",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build:site": "python3 tools/build_serial_routes.py",
+    "check:site": "python3 tools/build_serial_routes.py --check"
+  }
+}
