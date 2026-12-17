@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0d1424"><meta name="description" content="아스트라 에덴의 세계지도와 몬스터 유저의 이야기. 솔바람 초원에서 루크의 토끼런을 체험하세요.">
   <title>몬스터 유저 — 아스트라 에덴</title>
-  <link rel="stylesheet" href="style.css?v=boss4"><link rel="icon" href="assets/monster-user-emblem-gold.png?v=gold1" type="image/png"><link rel="apple-touch-icon" href="assets/monster-user-emblem-gold.png?v=gold1">
+  <link rel="stylesheet" href="style.css?v=boss5"><link rel="icon" href="assets/monster-user-emblem-gold.png?v=gold1" type="image/png"><link rel="apple-touch-icon" href="assets/monster-user-emblem-gold.png?v=gold1">
 </head>
 <body>
 <header>
@@ -28,12 +28,16 @@
           <linearGradient id="meadow" x2="0" y2="1"><stop stop-color="#748369"/><stop offset="1" stop-color="#495e4d"/></linearGradient>
           <pattern id="map-grid" width="55" height="55" patternUnits="userSpaceOnUse"><path d="M55 0H0V55" fill="none" stroke="#9fb0cf" stroke-opacity=".055"/></pattern>
           <pattern id="forest" width="29" height="31" patternUnits="userSpaceOnUse"><path d="M13 3L4 21H10V27H16V21H22Z" fill="#293d3e" stroke="#82958b" stroke-width=".5"/></pattern>
+          <pattern id="dry" width="17" height="15" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1" fill="#c9b183" opacity=".5"/><circle cx="10" cy="10" r=".8" fill="#a8905f" opacity=".45"/></pattern>
+          <linearGradient id="landlight" x2="0" y2="1"><stop stop-color="#ffffff" stop-opacity=".12"/><stop offset=".45" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+          <radialGradient id="ocean-depth" cx=".5" cy=".42" r=".85"><stop stop-color="#1b2c49"/><stop offset=".7" stop-color="#101d35"/><stop offset="1" stop-color="#0a1428"/></radialGradient>
           <filter id="land-shadow"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#020914" flood-opacity=".6"/></filter>
           <clipPath id="continent"><path d="M193 114L243 79 332 96 403 72 464 96 548 75 629 100 695 80 759 109 826 93 890 143 869 202 907 253 890 311 922 361 893 429 911 474 865 513 849 574 822 619 777 635 738 687 665 676 616 698 556 673 505 686 457 646 454 581 416 548 337 542 293 506 248 509 203 466 188 412 153 371 171 311 151 257 177 205Z"/></clipPath>
         </defs>
-        <rect width="1100" height="760" fill="url(#ocean)"/><rect width="1100" height="760" fill="url(#map-grid)"/>
+        <rect width="1100" height="760" fill="url(#ocean)"/><rect width="1100" height="760" fill="url(#ocean-depth)"/><rect width="1100" height="760" fill="url(#map-grid)"/>
         <g class="sea-labels"><text x="550" y="43">북 빙 해</text><text x="88" y="366">서 해</text><text x="1010" y="366">동 해</text><text x="632" y="735">남 해 · 군 도</text></g>
-        <path d="M193 114L243 79 332 96 403 72 464 96 548 75 629 100 695 80 759 109 826 93 890 143 869 202 907 253 890 311 922 361 893 429 911 474 865 513 849 574 822 619 777 635 738 687 665 676 616 698 556 673 505 686 457 646 454 581 416 548 337 542 293 506 248 509 203 466 188 412 153 371 171 311 151 257 177 205Z" fill="url(#land)" stroke="#a6a58f" stroke-width="2" filter="url(#land-shadow)"/>
+        <g fill="none" stroke="#7fa3c8" stroke-width="1.3" opacity=".3"><path d="M70 180q14-10 28 0t28 0M980 200q14-10 28 0t28 0M120 560q14-10 28 0t28 0M960 540q14-10 28 0t28 0M360 62q14-10 28 0t28 0M660 720q14-10 28 0t28 0"/></g>
+        <path d="M193 114L243 79 332 96 403 72 464 96 548 75 629 100 695 80 759 109 826 93 890 143 869 202 907 253 890 311 922 361 893 429 911 474 865 513 849 574 822 619 777 635 738 687 665 676 616 698 556 673 505 686 457 646 454 581 416 548 337 542 293 506 248 509 203 466 188 412 153 371 171 311 151 257 177 205Z" fill="url(#land)" stroke="#a6a58f" stroke-width="2" filter="url(#land-shadow)"/><path d="M193 114L243 79 332 96 403 72 464 96 548 75 629 100 695 80 759 109 826 93 890 143 869 202 907 253 890 311 922 361 893 429 911 474 865 513 849 574 822 619 777 635 738 687 665 676 616 698 556 673 505 686 457 646 454 581 416 548 337 542 293 506 248 509 203 466 188 412 153 371 171 311 151 257 177 205Z" fill="none" stroke="#d8e4f2" stroke-width="5" opacity=".16"/>
         <g clip-path="url(#continent)">
           <path d="M161 99H458L465 260 368 282 240 251 171 212Z" fill="#667080"/>
           <path d="M458 91L667 81 715 239 569 276 465 260Z" fill="#4b5b61"/>
@@ -47,17 +51,28 @@
           <path d="M768 447L909 414 906 492 846 573 778 535Z" fill="#466666"/>
           <path d="M457 543L845 545 816 611 742 637 608 625 456 607Z" fill="#7d725d"/>
           <path d="M456 612L606 629 742 640 815 614 777 692 523 707 462 658Z" fill="#817461"/>
+          <path d="M683 78H905V244L800 269 714 238Z" fill="#e9f1f8" opacity=".16"/>
+          <path d="M457 543L845 545 816 611 742 637 608 625 456 607Z" fill="url(#dry)" opacity=".55"/>
+          <path d="M456 612L606 629 742 640 815 614 777 692 523 707 462 658Z" fill="url(#dry)" opacity=".4"/>
+          <rect x="140" y="60" width="790" height="340" fill="url(#landlight)"/>
           <g fill="none" stroke="#c6b68d" stroke-opacity=".38" stroke-width="1.3" stroke-dasharray="5 7"><path d="M289 263L301 391 220 447M434 264L466 379 328 394M666 252L674 390 761 447M454 423L468 536M762 447L779 535M458 541L843 544M455 608L605 628 744 638"/></g>
           <path d="M382 211C437 250 493 287 548 315S692 339 744 395S803 432 873 482" stroke="#a3bed5" stroke-width="6" fill="none" opacity=".85"/>
           <path d="M744 395Q811 408 874 439M790 432Q810 466 843 498" stroke="#a3bed5" stroke-width="3" fill="none" opacity=".7"/>
+          <path d="M360 240C330 280 290 310 240 330S195 348 178 362" stroke="#a3bed5" stroke-width="3" fill="none" opacity=".75"/>
+          <path d="M760 445C790 470 815 490 845 505" stroke="#9fc4bd" stroke-width="2.5" fill="none" opacity=".65"/>
           <g class="mountains" fill="#a6afba" stroke="#454e60" stroke-width="2"><path d="M207 202l25-59 30 59zM242 211l35-91 41 91zM289 202l31-71 29 71zM327 220l31-87 38 87zM368 216l29-68 26 68zM399 235l27-60 26 60z"/><path d="M229 165l3-22 12 27-13-7zM263 158l14-38 18 41-18-8zM340 177l18-44 18 45-20-9z" fill="#d4dbe5" stroke="none"/></g>
           <g stroke="#a8b8b2" stroke-width="1.4" opacity=".6" fill="none"><path d="M791 462q20-15 40 0t40 0M790 477q20-15 40 0t40 0M795 493q20-15 40 0t40 0"/></g>
+          <g fill="#9aa5b2" stroke="#3f495a" stroke-width="1.4" opacity=".9"><path d="M545 168l16-34 18 34zM580 172l15-30 16 30zM612 166l14-26 15 26zM500 176l13-24 14 24z"/></g>
+          <g fill="#8b7f63" stroke="#5d5340" stroke-width="1.2" opacity=".8"><path d="M600 600l20-16 22 16zM645 606l18-14 20 14zM705 598l16-12 18 12zM560 612l15-11 16 11z"/></g>
         </g>
-        <g fill="#666856" stroke="#b3ac8a" stroke-width="1.5"><path d="M880 618l24-10 13 14-23 16zM842 676l30-10 15 16-34 11zM756 719l21-5 14 9-28 8zM139 333l-14-16-12 20 13 18z"/></g>
+        <g fill="#666856" stroke="#b3ac8a" stroke-width="1.5"><path d="M880 618l24-10 13 14-23 16zM842 676l30-10 15 16-34 11zM756 719l21-5 14 9-28 8zM139 333l-14-16-12 20 13 18zM985 300l22-8 12 12-24 13zM90 640l24-9 13 14-27 12zM520 735l20-6 12 8-24 7z"/></g>
         <g class="map-minor"><text x="350" y="246">볼테른 공국</text><text x="288" y="224">드워프 산성</text><text x="586" y="158">회색등성이 오크 연합</text><text x="791" y="154">백야 고원</text><text x="795" y="184">바바리안 생활권</text><text x="751" y="279">바레스 왕국</text><text x="231" y="334"><tspan x="231">서해 자유항</tspan><tspan x="231" dy="22">연맹</tspan></text><text x="375" y="319">에스카 공국</text><text x="741" y="346">벨로스 왕국</text><text x="563" y="389">세렌강</text><text x="655" y="575">유목로 · 건조 구릉</text><text x="634" y="663">칼리온 왕국</text></g>
         <path d="M740 242Q698 235 653 216" fill="none" stroke="#ddc48d" stroke-width="2" stroke-dasharray="4 5" opacity=".8"/><text x="717" y="228" class="map-minor" font-size="10">남쪽 통로</text><g class="map-label"><text x="329" y="128">카르덴 산맥</text><text x="534" y="357">로웬 왕국</text><text x="615" y="484">미르나 대삼림</text><text x="838" y="529">나르 습지</text><text x="643" y="554">테라스 대평원</text></g>
+        <g fill="none" stroke="#e3cd96" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round" opacity=".75"><path d="M341 479C420 440 490 390 540 342M540 338C510 315 480 292 448 275M540 338C620 318 700 292 748 268M752 266C754 300 750 330 747 358M612 618C630 628 645 638 656 644"/></g>
+        <g fill="#e8cf8e" stroke="#101d35" stroke-width="1.4"><circle cx="448" cy="272" r="4"/><circle cx="540" cy="338" r="4.5"/><circle cx="752" cy="262" r="4"/><circle cx="746" cy="362" r="4"/><circle cx="660" cy="646" r="4"/><circle cx="188" cy="345" r="4"/><circle cx="330" cy="240" r="3.5"/><circle cx="405" cy="332" r="3.5"/></g>
+        <g fill="#101d35"><circle cx="448" cy="272" r="1.4"/><circle cx="540" cy="338" r="1.5"/><circle cx="752" cy="262" r="1.4"/><circle cx="746" cy="362" r="1.4"/><circle cx="660" cy="646" r="1.4"/><circle cx="188" cy="345" r="1.4"/><circle cx="330" cy="240" r="1.2"/><circle cx="405" cy="332" r="1.2"/></g>
         <g fill="none" stroke="#a99b73" stroke-width="1" opacity=".65"><path d="M60 60h80M60 60v80M1040 60h-80M1040 60v80M60 700h80M60 700v-80M1040 700h-80M1040 700v-80"/></g>
-        <g transform="translate(985 120)" fill="#cbbf9c"><path d="M0-31l-9 38 9-9 9 9z"/><text x="0" y="-44" text-anchor="middle" font-size="15">N</text></g>
+        <g transform="translate(985 120)"><circle r="36" fill="none" stroke="#cbbf9c" stroke-width="1.2" opacity=".7"/><circle r="27" fill="none" stroke="#cbbf9c" stroke-width=".7" opacity=".45"/><path d="M0-32l-8 34 8-7 8 7z" fill="#e8cf8e"/><path d="M0 32l-6-26 6 5 6-5z" fill="#8d9bb5"/><path d="M32 0l-26-6 5 6-5 6zM-32 0l26-6 5 6-5 6z" fill="#8d9bb5"/><text x="0" y="-44" text-anchor="middle" font-size="15" fill="#cbbf9c">N</text></g>
       </svg>
       <button id="solbaram" class="map-entry" aria-label="솔바람 초원 — 토끼런 시작"><span class="map-pulse"></span><b>솔바람 초원</b><small>로웬 남서부 변경</small><strong>토끼런 시작 ↗</strong></button>
       <span class="map-note">에르덴 대륙 · 거리와 경계 비례 아님</span>
@@ -107,6 +122,6 @@
   </div>
 </section>
 <noscript>세계지도의 토끼런을 실행하려면 JavaScript를 켜 주세요.</noscript>
-<script type="module" src="app-boss4.js?v=boss4"></script>
+<script type="module" src="app-boss5.js?v=boss5"></script>
 </body>
 </html>
