@@ -1,28 +1,20 @@
 import {Soundscape} from './soundscape.js?v=moon2';
 const $=id=>document.getElementById(id);
 const storage={get(k,fallback=''){try{return localStorage.getItem('monster-'+k)||fallback;}catch{return fallback;}},set(k,v){try{localStorage.setItem('monster-'+k,v);}catch{}}};
+// Local best carries across rules updates instead of resetting per version.
+const localBest=()=>Math.max(0,...['boss6-best','boss5-best','boss4-best','boss3-best','best'].map(k=>Number(storage.get(k,'0'))||0));
 const local=location.hostname==='127.0.0.1'||location.hostname==='localhost';
 const API=local?'/monster-run-api':'https://zine3dranking.duckdns.org/monster-run-api';
 const audio=new Soundscape();audio.setEffects(storage.get('effects','on')==='on');audio.setMusic(storage.get('music','on')==='on');
 let game,loadingGame,lastResult,runToken,ranked=false,starting=false,feedbackUntil=0,launchId=0;
-$('local-best').textContent=Number(storage.get('boss6-best','0')).toLocaleString()+' m';$('nickname').value=storage.get('nickname');
+$('local-best').textContent=localBest().toLocaleString()+' m';$('nickname').value=storage.get('nickname');
 async function request(path,body){
   let res;try{res=await fetch(API+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(8000)});}catch{throw Error('랭킹 서버 연결이 어려워요. 잠시 후 다시 시도해 주세요.');}
   const data=await res.json();if(!res.ok)throw Error(data.error||'서버에 연결하지 못했어요.');return data;
 }
 async function ranking(){
-  const rows=$('ranking-rows');try{const d=await request('/leaderboard?rules=6');rows.replaceChildren();if(!d.entries.length){const td=rows.insertRow().insertCell();td.colSpan=4;td.textContent='아직 기록이 없어요. 솔바람 초원에서 첫 기록을 남겨보세요.';}
+  const rows=$('ranking-rows');try{const d=await request('/leaderboard');rows.replaceChildren();if(!d.entries.length){const td=rows.insertRow().insertCell();td.colSpan=4;td.textContent='아직 기록이 없어요. 솔바람 초원에서 첫 기록을 남겨보세요.';}
     for(const [i,e]of d.entries.entries()){const tr=rows.insertRow();[String(i+1).padStart(2,'0'),e.nickname,Number(e.distance).toLocaleString()+' m',e.wolves].forEach(v=>tr.insertCell().textContent=v);}
-    // Earlier rules keep separate boards; show each board's champion so a
-    // past record never looks erased when a new rules board starts empty.
-    const legacy=[];
-    for(const [label,path] of [['5','/leaderboard?rules=5'],['4','/leaderboard?rules=4'],['3','/leaderboard?rules=3'],['1·2','/leaderboard']]){
-      try{const old=await request(path);if(old.entries?.length)legacy.push({label,e:old.entries[0]});}catch{}
-    }
-    if(legacy.length){
-      const div=rows.insertRow();const td=div.insertCell();td.colSpan=4;td.textContent='이전 규칙 최고 기록 (기록은 그대로 남아 있어요)';
-      for(const {label,e} of legacy){const tr=rows.insertRow();['역대',e.nickname,Number(e.distance).toLocaleString()+' m',`규칙${label} · 늑대 ${e.wolves}마리`].forEach(v=>tr.insertCell().textContent=v);}
-    }
     $('ranking-note').textContent='추격 보스전 랭킹 · 거리순 · 동률은 늑대 격파 수순';
   }catch{rows.replaceChildren();const td=rows.insertRow().insertCell();td.colSpan=4;td.textContent='랭킹 연결이 잠시 어려워요. 새로고침으로 다시 시도해 주세요.';$('ranking-note').textContent='최고 기록은 이 브라우저에도 저장됩니다.';}
 }
@@ -47,7 +39,7 @@ function showPause(){if(!game?.started||game.model.gameOver)return;audio.pause()
 function finish(result){
   audio.pause();lastResult=result;$('end-overlay').hidden=false;$('pause').hidden=true;$('touch-controls').hidden=true;$('end-distance').textContent=result.distance.toLocaleString();$('end-summary').textContent=`쥐 ${result.mice}마리 · ${result.mice*10} XP · 늑대 ${result.wolves}마리 격파`;
   $('score-form').hidden=!ranked;$('submit-score').disabled=false;$('score-status').textContent=ranked?'이번 기록을 온라인 랭킹에 남길 수 있어요.':'오프라인 연습 기록입니다. 온라인 연결 후 다시 달려 주세요.';
-  const best=Math.max(Number(storage.get('boss6-best','0')),result.distance);storage.set('boss6-best',String(best));$('local-best').textContent=best.toLocaleString()+' m';
+  const best=Math.max(localBest(),result.distance);storage.set('boss6-best',String(best));$('local-best').textContent=best.toLocaleString()+' m';
 }
 async function loadGame(){
   if(game)return game;if(!loadingGame){loadingGame=import('./game-view-boss6.js?v=boss6').then(({GameView})=>{
