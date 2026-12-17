@@ -36,7 +36,7 @@ function finish(result){
   const best=Math.max(Number(storage.get('best','0')),result.distance);storage.set('best',String(best));$('local-best').textContent=best.toLocaleString()+' m';
 }
 async function loadGame(){
-  if(game)return game;if(!loadingGame){loadingGame=import('./game-view.js?v=moon2').then(({GameView})=>{
+  if(game)return game;if(!loadingGame){loadingGame=import('./game-view.js?v=terrain1').then(({GameView})=>{
     game=new GameView($('game-canvas'),{onUpdate:update,onFeedback:feedback,onFinish:finish,onPause:showPause,onSound:kind=>{if(audio.active)audio.fx(kind);}});
     game.setVisible(!$('game-modal').hidden);$('game-canvas').tabIndex=0;$('start').disabled=false;$('start').textContent='달리기 시작 ↗';$('loading-text').textContent='쥐를 밟아 충전하고, 늑대의 금빛 빈틈에 강한 일격!';
     window.monsterRunState=()=>({rules:'2',...Object.fromEntries(['lane','health','charge','mice','wolves','distance','running','gameOver','jumpRemaining','slideRemaining','jumpGrace','slideGrace'].map(k=>[k,game.model[k]])),frames:game.steps,enemies:game.model.enemies.map(e=>({...e}))});
@@ -52,7 +52,7 @@ soundButtons();
 async function start(){
   if(starting)return;starting=true;const id=launchId;audio.unlock();$('start').disabled=true;$('restart').disabled=true;ranked=false;runToken=null;
   let seed=crypto.getRandomValues(new Uint32Array(1))[0],nextToken=null,nextRanked=false,nextPlayer=null;
-  try{await loadGame();try{const r=await request('/runs',{playerToken:storage.get('player'),rules:'2'});if(r.rules==='2'){seed=r.seed;nextToken=r.runToken;nextRanked=true;nextPlayer=r.playerToken;}}catch{}
+  try{await loadGame();await game.ready;try{const r=await request('/runs',{playerToken:storage.get('player'),rules:'2'});if(r.rules==='2'){seed=r.seed;nextToken=r.runToken;nextRanked=true;nextPlayer=r.playerToken;}}catch{}
     if(id!==launchId||$('game-modal').hidden)return;runToken=nextToken;ranked=nextRanked;if(nextPlayer)storage.set('player',nextPlayer);
     $('start-overlay').hidden=true;$('end-overlay').hidden=true;$('pause-overlay').hidden=true;$('hud').hidden=false;$('pause').hidden=false;$('touch-controls').hidden=false;$('feedback').textContent='';
     game.setVisible(true);game.start(seed);audio.start();$('game-canvas').focus({preventScroll:true});
