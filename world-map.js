@@ -1,7 +1,7 @@
 /* Atlas world-map interaction module (native SVG/DOM, no libraries).
  * Contract: manager owns HTML/SVG content, game button (#solbaram) and tests.
  * This module only: selection, panel binding (dataset text only), pan/zoom,
- * layer switching, anchor repositioning, responsive initial view.
+ * anchor repositioning, responsive initial view.
  * Fails gracefully so the static SVG stays readable when SVG APIs are missing.
  */
 const WORLD = { x: 0, y: 0, w: 1100, h: 760 };
@@ -36,9 +36,6 @@ function init() {
   const regions = Array.from(svg.querySelectorAll(".map-region[data-region]"));
   const regionBtns = Array.from(
     section?.querySelectorAll("[data-map-region]") ?? [],
-  );
-  const layerBtns = Array.from(
-    section?.querySelectorAll("[data-map-layer]") ?? [],
   );
   const actionBtns = Array.from(
     section?.querySelectorAll("[data-map-action]") ?? [],
@@ -258,29 +255,6 @@ function init() {
       selectRegion(b.dataset.mapRegion, { focus: true }),
     );
   }
-
-  for (const b of layerBtns) {
-    if (!b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", "false");
-    b.addEventListener("click", () => {
-      root.dataset.layer = b.dataset.mapLayer;
-      for (const other of layerBtns) {
-        other.setAttribute(
-          "aria-pressed",
-          other === b ? "true" : "false",
-        );
-      }
-    });
-  }
-  const syncLayer = () => {
-    const layer = root.dataset.layer || "political";
-    for (const b of layerBtns) {
-      b.setAttribute(
-        "aria-pressed",
-        b.dataset.mapLayer === layer ? "true" : "false",
-      );
-    }
-  };
-  syncLayer();
 
   for (const b of actionBtns) {
     b.addEventListener("click", () => {
