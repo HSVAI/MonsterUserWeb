@@ -24,7 +24,11 @@ export function controls(m){
   const safe=[0,1,2].filter(l=>!covered.has(l));
   const t=e.z/m.speed;
   if(safe.length&&t<1.1){
-   target=safe.reduce((a,b2)=>Math.abs(b2-m.lane)<Math.abs(a-m.lane)?b2:a);
+   // Prefer a safe lane without a mouse (touching one now hurts unless
+   // jumping); fall back to the mouse lane and jump when it is the only one.
+   const mouseLanes=new Set(group.filter(x=>x.kind==='Mouse').map(x=>x.lane));
+   const pool=safe.filter(l=>!mouseLanes.has(l));
+   target=(pool.length?pool:safe).reduce((a,b2)=>Math.abs(b2-m.lane)<Math.abs(a-m.lane)?b2:a);
    const inLane=group.filter(x=>x.lane===target||(x.kind==='Hawk'&&x.lanes?.includes(target)));
    if(t0<.42&&inLane.some(x=>['Mouse','WolfWeak','WolfJump'].includes(x.kind))&&m.jumpRemaining<=0)pose='jump';
    else if(t0<.42&&inLane.some(x=>['Hawk','Human','Arrow','WolfSlide'].includes(x.kind))&&m.slideRemaining<=0)pose='slide';
