@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0d1424"><meta name="description" content="아스트라 에덴의 세계지도와 몬스터 유저의 이야기. 솔바람 초원에서 루크의 토끼런을 체험하세요.">
   <title>몬스터 유저 — 아스트라 에덴</title>
-  <link rel="stylesheet" href="style.css?v=moon2"><link rel="icon" href="assets/monster-user-emblem-gold.png?v=gold1" type="image/png"><link rel="apple-touch-icon" href="assets/monster-user-emblem-gold.png?v=gold1">
+  <link rel="stylesheet" href="style.css?v=boss3"><link rel="icon" href="assets/monster-user-emblem-gold.png?v=gold1" type="image/png"><link rel="apple-touch-icon" href="assets/monster-user-emblem-gold.png?v=gold1">
 </head>
 <body>
 <header>
@@ -73,10 +73,10 @@
     <div class="section-heading"><div><p class="eyebrow">SOLBARAM FIELD GUIDE</p><h2>초원 도감</h2></div><p>토끼런 조작 <b>← →</b> 이동 · <b>↑</b> 점프 공격 · <b>↓</b> 슬라이드</p></div>
     <div class="creatures">
       <article><span class="creature-icon">🐁</span><h3>들쥐</h3><p>점프로 밟으면 경험치와 충전 +25%.</p><span class="move-tag">↑ 점프 공격</span></article>
-      <article><span class="creature-icon">🦅</span><h3>매</h3><p>낮게 날아오는 매 밑으로 미끄러져 통과.</p><span class="move-tag">↓ 슬라이드 / 레인 이동</span></article>
-      <article><span class="creature-icon">🏹</span><h3>인간</h3><p>화살은 점프·슬라이드, 인간 앞에서는 슬라이드.</p><span class="move-tag">↑ ↓ / 레인 이동</span></article>
+      <article><span class="creature-icon">🦅</span><h3>매</h3><p>두 레인을 덮는 큰 날개. 빈 레인으로 옮기거나 아래로 슬라이드.</p><span class="move-tag">↓ 슬라이드 / 레인 이동</span></article>
+      <article><span class="creature-icon">🏹</span><h3>인간</h3><p>먼 거리의 화살과 가까운 활 공격. 낮게 슬라이드하거나 레인 이동.</p><span class="move-tag">↑ ↓ / 레인 이동</span></article>
       <article><span class="creature-icon">🦊</span><h3>여우</h3><p>자기 레인과 든 앞발 쪽을 공격한다.</p><span class="move-tag">붉지 않은 레인으로 ← →</span></article>
-      <article><span class="creature-icon">🐺</span><h3>초원 늑대</h3><p>점프·슬라이드·이동으로 패턴을 피하고, 금빛 빈틈에 충전 공격.</p><span class="move-tag">쥐 4마리 충전 → ↑ 강한 일격</span></article>
+      <article><span class="creature-icon">🐺</span><h3>초원 늑대</h3><p>옆구리의 앞발과 뒤쪽 대각 돌진. 빈틈에 반격해 쓰러뜨려야 전진.</p><span class="move-tag">중앙 ↓ 회피 → 대각 돌진 회피 → 중앙 ↑ 반격</span></article>
     </div>
     <p class="footnote">토끼런의 게이지와 보스 패턴은 체험용 미니게임 규칙입니다.</p>
   </section>
@@ -95,6 +95,7 @@
       <canvas id="game-canvas" aria-label="세 레인 솔바람 초원 달리기 게임"></canvas>
       <div class="game-vignette"></div>
       <div id="hud" class="hud" hidden><div><small>DISTANCE</small><strong><span id="distance">0</span><em>m</em></strong><span id="health" aria-label="남은 체력">♥ ♥ ♥</span></div><div class="charge"><span id="charge-label">발길질 충전</span><div class="charge-track"><i id="charge-bar"></i></div><small><span id="xp">0</span> XP · <span id="mice">0</span> 마리 · <span id="wolves">0</span> 늑대 격파</small></div></div>
+      <div id="boss-hud" class="boss-hud" hidden><div class="boss-heading"><b>추격자 · 거대 늑대</b><span id="boss-hp">3 / 3</span><small>격파 후 전진</small></div><div id="boss-health" class="boss-health" role="progressbar" aria-label="늑대 체력" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3"><i id="boss-health-fill"></i></div><p id="boss-phase" aria-live="polite"></p></div>
       <div id="threat" class="threat" hidden aria-live="polite"></div><div id="feedback" class="feedback" aria-live="polite"></div>
       <div class="game-tools"><button id="sound" aria-label="효과음 끄기">효과음 ON</button><button id="music" aria-label="배경음악 끄기">BGM ON</button><button id="pause" hidden>Ⅱ 일시정지</button><button id="expand" aria-label="게임 화면 확대">⛶</button></div>
       <div id="start-overlay" class="game-overlay"><span class="tag">솔바람 초원</span><h3>토끼런</h3><p id="loading-text">초원을 불러오고 있어요.</p><button id="start" class="button primary" disabled>준비 중…</button><span class="overlay-hint">← → 이동　 ↑ 점프 공격　 ↓ 슬라이드</span></div>
@@ -102,10 +103,10 @@
       <div id="end-overlay" class="game-overlay" hidden><span class="tag">최종 이동 거리</span><h3><span id="end-distance">0</span><small> m</small></h3><p id="end-summary"></p><form id="score-form"><label for="nickname">랭킹에 남길 이름</label><div><input id="nickname" maxlength="16" minlength="1" placeholder="초원의 토끼" autocomplete="nickname" required><button class="button primary" id="submit-score">기록 등록</button></div></form><p id="score-status" role="status"></p><button id="restart" class="button primary">다시 달리기 ↗</button><button class="text-link" id="end-to-map">세계지도로</button></div>
       <div class="touch-controls" id="touch-controls" hidden><button data-action="left" aria-label="왼쪽 레인">←</button><button data-action="right" aria-label="오른쪽 레인">→</button><span></span><button data-action="slide" aria-label="슬라이드">↓</button><button data-action="jump" aria-label="점프 공격">↑</button></div>
     </div>
-    <div class="game-caption"><span>← → 이동　↑ 점프 공격　↓ 슬라이드</span><span>쥐 4마리로 충전 → 금빛 늑대에게 강한 일격</span></div>
+    <div class="game-caption"><span>← → 이동　↑ 점프 공격　↓ 슬라이드</span><span>쥐로 충전 → 늑대의 대각 돌진 회피 → 가운데 ↑ 반격</span></div>
   </div>
 </section>
 <noscript>세계지도의 토끼런을 실행하려면 JavaScript를 켜 주세요.</noscript>
-<script type="module" src="app.js?v=terrain1"></script>
+<script type="module" src="app-boss3.js?v=boss3"></script>
 </body>
 </html>
