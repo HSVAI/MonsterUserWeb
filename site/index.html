@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0d1424"><meta name="description" content="아스트라 에덴의 세계지도와 몬스터 유저의 이야기. 솔바람 초원에서 루크의 토끼런을 체험하세요.">
   <title>몬스터 유저 — 아스트라 에덴</title>
-  <link rel="stylesheet" href="style.css?v=boss6"><link rel="stylesheet" href="world-map.css?v=atlas1"><link rel="icon" href="assets/monster-user-emblem-gold.png?v=gold1" type="image/png"><link rel="apple-touch-icon" href="assets/monster-user-emblem-gold.png?v=gold1">
+  <link rel="stylesheet" href="style.css?v=boss6"><link rel="stylesheet" href="world-map.css?v=atlas2"><link rel="icon" href="assets/monster-user-emblem-gold.png?v=gold1" type="image/png"><link rel="apple-touch-icon" href="assets/monster-user-emblem-gold.png?v=gold1">
 </head>
 <body>
 <header>
@@ -20,9 +20,9 @@
 
   <section id="map" class="section map-section">
     <div class="section-heading"><div><p class="eyebrow">WORLD OF ASTRA EDEN</p><h2>에르덴 대륙</h2></div><p><span class="live-dot"></span> <b>솔바람 초원</b>을 누르면 토끼런이 시작됩니다.</p></div>
-    <div class="atlas-toolbar"><div class="atlas-layers" aria-label="지도 표시"><button type="button" data-map-layer="political" aria-pressed="true">국가·영역</button><button type="button" data-map-layer="terrain" aria-pressed="false">지형</button></div><div class="atlas-zoom" aria-label="지도 확대 축소"><button type="button" data-map-action="zoom-out" aria-label="지도 축소">−</button><span id="map-zoom" aria-live="off">100%</span><button type="button" data-map-action="zoom-in" aria-label="지도 확대">+</button><button type="button" data-map-action="overview">대륙 전체</button></div></div>
+    <div class="atlas-toolbar"><p class="atlas-map-caption">국경과 산맥·강을 함께 보는 에르덴 지도</p><div class="atlas-zoom" aria-label="지도 확대 축소"><button type="button" data-map-action="zoom-out" aria-label="지도 축소">−</button><span id="map-zoom" aria-live="off">100%</span><button type="button" data-map-action="zoom-in" aria-label="지도 확대">+</button><button type="button" data-map-action="overview">대륙 전체</button></div></div>
     <div class="atlas-layout"><div class="atlas-map-column">
-    <div class="map-viewport" tabindex="0" aria-label="에르덴 대륙 지도. 화면이 좁으면 좌우로 이동할 수 있습니다."><div class="world-map" id="world-map" data-layer="political" data-selection="voltern">
+    <div class="map-viewport" tabindex="0" aria-label="에르덴 대륙 지도. 화면이 좁으면 좌우로 이동할 수 있습니다."><div class="world-map" id="world-map" data-selection="voltern">
       <svg id="erden-map" viewBox="0 0 1100 760" role="group" aria-label="에르덴 대륙 국가와 생활권 지도. 볼테른 공국을 기본 선택했습니다. 국가를 선택해 영토와 정보를 확인하세요.">
         <defs>
           <linearGradient id="ocean" x2=".8" y2="1"><stop stop-color="#101d35"/><stop offset="1" stop-color="#18263d"/></linearGradient>
@@ -73,7 +73,7 @@
 <g id="region-terrace" class="map-region is-landscape" data-region="terrace" data-title="테라스 대평원" data-kind="유목로와 건조 구릉" data-description="남부의 넓은 대평원. 유목로와 건조 구릉을 지나 칼리온의 하천 유역으로 이어진다." data-facts="위치: 대륙 남부|생활권: 유목 세력|경로: 칼리온 방면" data-bounds="450 538 400 102" role="button" tabindex="0" aria-label="테라스 대평원 영역" aria-pressed="false"><path class="territory" d="M457 543L845 545 816 611 742 637 608 625 456 607Z" fill="#9a8555"/></g>
 <g id="region-kalion" class="map-region" data-region="kalion" data-title="칼리온 왕국" data-kind="남해 연안의 왕국" data-description="테라스 대평원 남쪽의 하천 유역과 남해 연안에 자리한다. 대평원 전체를 지배하는 왕국은 아니다." data-facts="왕도: 사란|위치: 남해 연안|교역: 과수·향신료·해상 무역" data-bounds="450 608 370 100" role="button" tabindex="0" aria-label="칼리온 왕국 영역" aria-pressed="false"><path class="territory" d="M456 612L606 629 742 640 815 614 777 692 523 707 462 658Z" fill="#a48560"/></g>
 <g id="region-voltern" class="map-region is-selected" data-region="voltern" data-title="볼테른 공국" data-kind="이야기의 주요 무대 · 독립 공국" data-description="로웬 북서쪽, 카르덴 산맥 남쪽의 고개와 계곡을 잇는 독립 공국. 금색 테두리로 둘러진 자주색 영역이 볼테른의 영토다." data-facts="수도: 브란|위치: 로웬 북서쪽·카르덴 남쪽|접경: 북부 오크 생활권 일부|교역: 산지 목축·철제품·고개 통행" data-bounds="280 205 255 105" role="button" tabindex="0" aria-label="볼테른 공국 영역" aria-pressed="true"><path class="territory" d="M292 228L342 214 386 222 430 235 468 222 498 238 518 259 492 281 441 291 386 282 337 274 301 257Z" fill="#975d70"/></g>
-<g id="region-solbaram" class="map-region is-landscape" data-region="solbaram" data-title="솔바람 초원" data-kind="로웬 왕국 남서부 변경" data-description="루크의 모험이 시작된 초원. 독립국이 아닌 로웬 왕국의 남서부 변경이며, 지도 위 입구에서 토끼런을 시작할 수 있다." data-facts="소속: 로웬 왕국|위치: 남서부 변경|체험: 지도 위 토끼런 입구" data-bounds="230 405 250 145" role="button" tabindex="0" aria-label="솔바람 초원 위치" aria-pressed="false"><path class="territory" d="M361 479A20 20 0 1 1 321 479A20 20 0 1 1 361 479Z" fill="#c4af70"/></g>
+<g id="region-solbaram" class="map-region is-landscape" data-region="solbaram" data-title="솔바람 초원" data-kind="로웬 왕국 남서부 변경" data-description="루크의 모험이 시작된 초원. 로웬 왕국의 남서부 변경에 속한다. 범마루산과 자갈여울은 초원 남쪽 모험에서 만나는 별도 장소다. 지도 위 입구에서 토끼런을 시작할 수 있다." data-facts="소속: 로웬 왕국|위치: 남서부 변경|체험: 지도 위 토끼런 입구" data-bounds="230 405 250 145" role="button" tabindex="0" aria-label="솔바람 초원 위치" aria-pressed="false"><path class="territory" d="M361 479A20 20 0 1 1 321 479A20 20 0 1 1 361 479Z" fill="#c4af70"/></g>
 </g>
 <g class="map-terrain-detail" pointer-events="none">
           <path d="M382 211C437 250 493 287 548 315S692 339 744 395S803 432 873 482" stroke="#b8d4ea" stroke-width="8" fill="none" opacity=".95"/>
@@ -101,11 +101,23 @@
     </div></div><p class="atlas-legend"><span><i class="legend-country"></i> 선택한 영역</span><span><i class="legend-city"></i> 도시·교역 거점</span><span>지도를 끌어 이동 · + − 확대</span></p></div>
     <aside class="atlas-panel" aria-labelledby="map-region-title"><p id="map-region-kind">이야기의 주요 무대 · 독립 공국</p><h3 id="map-region-title" aria-live="polite">볼테른 공국</h3><p id="map-region-copy">로웬 북서쪽, 카르덴 산맥 남쪽의 독립 공국. 금색 테두리의 자주색 영역이 볼테른의 영토다.</p><dl id="map-region-facts"><dt>수도</dt><dd>브란</dd><dt>위치</dt><dd>로웬 북서쪽·카르덴 남쪽</dd><dt>접경</dt><dd>북부 오크 생활권 일부</dd></dl><button type="button" data-map-action="focus">선택한 영역 확대 ↗</button><p class="atlas-panel-note">국경과 생활권의 위치 관계를 옮긴 개략도입니다.</p></aside></div>
     <div class="atlas-regions" aria-label="지도 영역 선택"><button type="button" data-map-region="voltern" aria-pressed="true">볼테른 공국</button><button type="button" data-map-region="rowen" aria-pressed="false">로웬 왕국</button><button type="button" data-map-region="carden" aria-pressed="false">카르덴 산성 연합</button><button type="button" data-map-region="orc" aria-pressed="false">회색등성이 오크 연합</button><button type="button" data-map-region="barbarian" aria-pressed="false">백야 고원</button><button type="button" data-map-region="bares" aria-pressed="false">바레스 왕국</button><button type="button" data-map-region="esca" aria-pressed="false">에스카 공국</button><button type="button" data-map-region="velos" aria-pressed="false">벨로스 왕국</button><button type="button" data-map-region="freeports" aria-pressed="false">서해 자유항 연맹</button><button type="button" data-map-region="mirna" aria-pressed="false">미르나 대삼림</button><button type="button" data-map-region="nar" aria-pressed="false">나르 습지</button><button type="button" data-map-region="terrace" aria-pressed="false">테라스 대평원</button><button type="button" data-map-region="kalion" aria-pressed="false">칼리온 왕국</button><button type="button" data-map-region="solbaram" aria-pressed="false">솔바람 초원</button></div>
+    <details class="frontier-guide"><summary>솔바람 초원과 남쪽 변경 <span>범마루산·자갈여울은 어디에?</span></summary>
+      <div class="frontier-heading"><p class="eyebrow">BEYOND SOLBARAM</p><h3 id="frontier-title">솔바람 초원 너머, 남쪽 변경</h3><p>솔바람 초원은 로웬 왕국 남서부의 시작 지역. 그 남쪽의 마을·나루·산지는 초원에 포함되지 않는 별도 장소다.</p></div>
+      <ol class="frontier-route" aria-label="초원에서 남쪽으로 이어지는 지역">
+        <li><b>솔바람 초원</b><small>바람골 마을 주변</small></li><li><b>옛 물레방앗간</b><small>초원 남쪽 숲 지대</small></li><li><b>돌다리</b><small>더 남쪽의 교역 마을</small></li><li><b>물안나루</b><small>남쪽 물길의 나루·교역소</small></li><li><b>버들목</b><small>물안나루 남쪽 숲 너머</small></li>
+      </ol>
+      <div class="frontier-branches"><p><small>버들목에서 남쪽 산길로</small><b>범마루산</b><span>버들목 남쪽에 솟은 산. 솔바람 초원과는 별개다.</span></p><p><small>버들목에서 하류 방향 강변 길로</small><b>자갈여울</b><span>강변 길을 따라 접근하는 작은 나루. 범마루산 안의 장소도 아니다.</span></p></div>
+      <p class="frontier-note">이동 관계를 정리한 약도이며, 거리와 지형의 실제 비율을 나타내지는 않습니다.</p>
+    </details>
   </section>
 
   <section id="world" class="section world-section">
     <div class="section-heading"><div><p class="eyebrow">ASTRA EDEN</p><h2>세계관</h2></div></div>
-    <div class="world-facts"><article><span>01</span><h3>아스트라 에덴</h3><p>아스트라가 개발한 풀다이브 가상현실 게임. 에르덴 대륙의 도시와 던전, 종족들의 생활권이 모험의 무대다.</p></article><article><span>02</span><h3>한 종족에 단 한 명</h3><p>일반 유저가 퀘스트와 파티로 성장한다면, 몬스터 유저는 몬스터의 몸으로 생태계 속에서 살아남는다. 각 몬스터 종족의 유저는 단 한 명뿐이다.</p></article><article><span>03</span><h3>초원 토끼, 루크</h3><p>한선호가 게임에서 얻은 몸은 작은 초원 토끼. 로웬 왕국 남서부의 솔바람 초원에서 생존하며, 반복한 행동으로 스킬을 익혀 성장한다.</p></article></div>
+    <div class="world-facts">
+      <article><span>01</span><h3>아스트라 에덴</h3><p>아스트라가 개발한 풀다이브 가상현실 게임. 주요 무대인 에르덴 대륙에는 인간의 왕국과 드워프의 산성, 엘프의 숲과 몬스터의 생활권이 이어진다. 도시의 퀘스트와 던전을 찾아 모험하는 유저들 곁에서, 몬스터들 역시 먹이를 구하고 각자의 영역을 지키며 살아간다.</p></article>
+      <article><span>02</span><h3>몬스터 유저</h3><p>캐릭터 생성 때 몬스터 종족으로 배정된 특별한 유저. 최초의 몬스터 유저는 종족마다 단 한 명씩 존재하며, 같은 종족의 일반 몬스터들과 함께 살아간다. 무기를 쥘 손도, 인간과 통하는 말도 없는 몸이라면 이동과 의사소통부터 배워야 한다. 몬스터의 몸으로 생존하고 성장하며, 동족과 다른 종족 사이에서 관계를 만들어 나간다.</p></article>
+      <article><span>03</span><h3>초원 토끼, 루크</h3><p>전역한 날 친구들을 따라 게임에 접속한 한선호. 몬스터 유저에 당첨된 그에게 주어진 몸은 작은 초원 토끼였다. 솔바람 초원의 천적과 인간 사냥꾼을 피해 달리고, 뛰고, 발로 차는 시행착오가 스킬로 쌓인다. 먹이사슬 아래에서 시작한 모험은 늑대 아르와 함께 초원 밖의 마을과 숲으로 이어진다.</p></article>
+    </div>
   </section>
 
   <section id="bestiary" class="section">
@@ -147,6 +159,6 @@
 </section>
 <noscript>세계지도의 토끼런을 실행하려면 JavaScript를 켜 주세요.</noscript>
 <script type="module" src="app-boss6.js?v=boss6c"></script>
-<script type="module" src="world-map.js?v=atlas1"></script>
+<script type="module" src="world-map.js?v=atlas2"></script>
 </body>
 </html>

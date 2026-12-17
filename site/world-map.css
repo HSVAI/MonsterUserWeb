@@ -9,12 +9,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 10px;
   margin: 12px 0;
 }
 
-#map .atlas-layers,
 #map .atlas-zoom {
   display: flex;
   flex-wrap: wrap;
@@ -116,11 +115,6 @@
   stroke: rgba(13, 21, 43, 0.9);
   stroke-width: 3px;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-}
-
-/* Terrain layer: soften unselected fills, keep selected border legible. */
-#map .world-map[data-layer="terrain"] .map-region:not(.is-selected) .territory {
-  opacity: 0.35;
 }
 
 #map .map-terrain {
@@ -296,3 +290,37 @@
 #map .atlas-legend i { display: inline-block; flex: 0 0 auto; }
 #map .legend-country { width: 13px; height: 9px; background: #975d70; border: 2px solid #f1d69e; }
 #map .legend-city { width: 7px; height: 7px; border: 2px solid #f1d69e; border-radius: 50%; }
+
+#map .atlas-map-caption { margin: 0 auto 0 0; color: #aab3cc; font-size: 12px; line-height: 1.7; }
+#map .frontier-guide { margin-top: 26px; padding: 24px; border: 1px solid #39435a; border-radius: 12px; background: #111c30; }
+#map .frontier-heading .eyebrow { margin: 0 0 8px; }
+#map .frontier-heading h3 { margin: 0 0 10px; color: #f1d69e; font: 700 21px 'Gowun Batang', serif; }
+#map .frontier-heading > p:last-child { margin: 0; color: #b9c4d6; font-size: 13px; line-height: 1.8; }
+#map .frontier-route { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 20px; padding: 0; margin: 22px 0; list-style: none; }
+#map .frontier-route li { position: relative; padding: 13px 10px; border: 1px solid #48536a; border-radius: 6px; background: #18253c; }
+#map .frontier-route li:not(:last-child)::after { content: '→'; position: absolute; right: -17px; top: 20px; color: #d6bc85; }
+#map .frontier-route b, #map .frontier-route small { display: block; }
+#map .frontier-route b { color: #ede5d2; font-size: 14px; }
+#map .frontier-route small { color: #aab3cc; font-size: 11px; line-height: 1.6; margin-top: 5px; }
+#map .frontier-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#map .frontier-branches p { margin: 0; padding: 13px 16px; border-left: 2px solid #8b7853; background: #162239; }
+#map .frontier-branches small, #map .frontier-branches b, #map .frontier-branches span { display: block; }
+#map .frontier-branches small { color: #d6bc85; font-size: 11px; }
+#map .frontier-branches b { margin: 5px 0; font-size: 16px; color: #eee7d8; }
+#map .frontier-branches span, #map .frontier-note { font-size: 12px; color: #aab3cc; line-height: 1.7; }
+#map .frontier-note { margin: 14px 0 0; font-size: 11px; }
+@media (max-width: 650px) {
+  #map .atlas-map-caption { flex-basis: 100%; }
+  #map .atlas-toolbar { justify-content: flex-start; }
+  #map .frontier-guide { padding: 18px; }
+  #map .frontier-heading h3 { font-size: 19px; }
+  #map .frontier-route { grid-template-columns: 1fr; gap: 18px; margin: 18px 0; }
+  #map .frontier-route li { padding: 10px 12px; }
+  #map .frontier-route li:not(:last-child)::after { content: '↓'; right: 18px; top: auto; bottom: -18px; }
+  #map .frontier-branches { grid-template-columns: 1fr; gap: 10px; }
+}
+
+#map .frontier-guide summary { color: #f1d69e; cursor: pointer; font-size: 15px; line-height: 1.8; }
+#map .frontier-guide summary span { margin-left: 12px; color: #aab3cc; font-size: 12px; }
+#map .frontier-guide[open] summary { margin-bottom: 20px; }
+#map .frontier-guide summary:focus-visible { outline: 2px solid #f1d69e; outline-offset: 4px; }
