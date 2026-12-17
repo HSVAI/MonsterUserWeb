@@ -31,7 +31,21 @@ export const server=http.createServer(async(req,res)=>{res.setHeader('X-Content-
  if(req.method==='OPTIONS'){res.writeHead(origin&&allowed.has(origin)?204:403);return res.end();}
  try{
  if(path==='/monster-run-api/health')return json(res,200,{ok:true,game:'monster-run',rules:'6'});
- if(path==='/monster-run-api/leaderboard'&&req.method==='GET'){const boardRule=url.searchParams.get('rules')||'1';if(!['1','2','3','4','5','6'].includes(boardRule))throw Error('게임 규칙을 확인해 주세요.');const table=boardRule==='6'?'scores_v6':boardRule==='5'?'scores_v5':boardRule==='4'?'scores_v4':boardRule==='3'?'scores_v3':'scores';const entries=db.prepare('SELECT nickname,distance,wolves,mice FROM '+table+' ORDER BY distance DESC,wolves DESC,updated ASC LIMIT 20').all();return json(res,200,{entries});}
+ if(path==='/monster-run-api/leaderboard'&&req.method==='GET'){const boardRule=url.searchParams.get('rules');
+  if(boardRule===null){
+   // Unified board (the one current clients show): merge every scores
+   // table, keeping each player's best row, so records carry across
+   // rules updates instead of resetting when a new board starts.
+   const tables=db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'scores%'").all().map(r=>r.name);
+   const bestByPlayer=new Map();
+   for(const t of tables)for(const row of db.prepare('SELECT player,nickname,distance,wolves,mice,updated FROM '+t).all()){
+    const cur=bestByPlayer.get(row.player);
+    if(!cur||row.distance>cur.distance||(row.distance===cur.distance&&(row.wolves>cur.wolves||(row.wolves===cur.wolves&&row.updated<cur.updated))))bestByPlayer.set(row.player,row);
+   }
+   const entries=[...bestByPlayer.values()].sort((a,b)=>b.distance-a.distance||b.wolves-a.wolves||a.updated-b.updated).slice(0,20).map(({nickname,distance,wolves,mice})=>({nickname,distance,wolves,mice}));
+   return json(res,200,{entries});
+  }
+  if(!['1','2','3','4','5','6'].includes(boardRule))throw Error('게임 규칙을 확인해 주세요.');const table=boardRule==='6'?'scores_v6':boardRule==='5'?'scores_v5':boardRule==='4'?'scores_v4':boardRule==='3'?'scores_v3':'scores';const entries=db.prepare('SELECT nickname,distance,wolves,mice FROM '+table+' ORDER BY distance DESC,wolves DESC,updated ASC LIMIT 20').all();return json(res,200,{entries});}
  if(path.startsWith('/monster-run-api/')&&req.method==='POST'){
   if(!origin||!allowed.has(origin))return json(res,403,{error:'허용되지 않은 접속이에요.'});
   if(limited(req))return json(res,429,{error:'잠시 후 다시 시도해 주세요.'});const b=await body(req);
